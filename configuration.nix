@@ -167,7 +167,8 @@
     ## Engines. ##
     godot
     ## IDEs. ##
-    jetbrains.clion
+    #clion
+    intellij-idea
     ## Script/Software Validation Tooling. ##
     shellcheck
     ## PKCS. ##
