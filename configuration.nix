@@ -11,8 +11,10 @@
     ];
 
   # Bootloader.
-  boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = true;
+  boot.loader.systemd-boot.enable = true;
+  boot.loader.systemd-boot.configurationLimit = 2;
+  boot.loader.timeout = 1;
 
   networking.hostName = "nixos"; # Define your hostname.
   # networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant. (WiFi works for me without this).
@@ -98,15 +100,23 @@
   # Nix Settings.
   nix = {
     gc = {
-      automatic = true;
-      dates = "weekly";
-      options = "--delete-older-than 14d";
+      automatic = false;
     };
     settings = {
       # Set nix pkg manager max download buffer size.
       download-buffer-size = 524288000;
       # Enable some experimental features.
       extra-experimental-features = [ "nix-command" "flakes" ];
+    };
+  };
+
+  programs.nh = {
+    enable = true;
+    flake = "/etc/nixos";
+    clean = {
+      enable = true;
+      dates = "weekly";
+      extraArgs = "--keep 2 --keep-since 14d";
     };
   };
 
@@ -213,6 +223,8 @@
 
   # Configure command aliases (convenient shorthand) for BASH shell.
   programs.bash.shellAliases = {
+    nh_switch = "nh os switch";
+    nh_update_switch = "nh os switch --update";
     nixos_flake_update = "sudo nix  flake  update  --flake /etc/nixos/";
     nixos_rebuild_boot = "sudo nixos-rebuild  boot  --flake /etc/nixos/";
     nixos_rebuild_switch = "sudo nixos-rebuild  switch  --flake /etc/nixos/";
